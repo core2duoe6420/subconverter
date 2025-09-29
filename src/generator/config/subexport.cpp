@@ -46,6 +46,17 @@ bool isNumeric(const std::string &str) {
     return true;
 }
 
+void prependSubscriptionName(Proxy& node, extra_settings& ext) {
+    const string& host = node.SubscriptionHost;
+    if (host.empty()) {
+        return;
+    }
+    auto it = ext.subscription_names.find(host);
+    if (it != ext.subscription_names.end()) {
+        string name = it->second;
+        node.Remark = "[" + name + "]" + node.Remark;
+    }
+}
 
 std::string
 vmessLinkConstruct(const std::string &remarks, const std::string &add, const std::string &port, const std::string &type,
@@ -259,6 +270,7 @@ proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGroupCo
         if (ext.append_proxy_type)
             x.Remark = "[" + type + "] " + x.Remark;
 
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list, false);
 
         tribool udp = ext.udp;
@@ -924,7 +936,7 @@ std::string proxyToSurge(std::vector<Proxy> &nodes, const std::string &base_conf
             std::string type = getProxyTypeName(x.Type);
             x.Remark = "[" + type + "] " + x.Remark;
         }
-
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list);
 
         std::string &hostname = x.Hostname, &sni = x.ServerName, &username = x.Username, &password = x.Password, &method
@@ -1471,7 +1483,7 @@ void proxyToQuan(std::vector<Proxy> &nodes, INIReader &ini, std::vector<RulesetC
             std::string type = getProxyTypeName(x.Type);
             x.Remark = "[" + type + "] " + x.Remark;
         }
-
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list);
 
         std::string &hostname = x.Hostname, &method = x.EncryptMethod, &password = x.Password, &id = x.UserId, &
@@ -1707,7 +1719,7 @@ void proxyToQuanX(std::vector<Proxy> &nodes, INIReader &ini, std::vector<Ruleset
             std::string type = getProxyTypeName(x.Type);
             x.Remark = "[" + type + "] " + x.Remark;
         }
-
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list);
 
         std::string &hostname = x.Hostname, &method = x.EncryptMethod, &id = x.UserId, &transproto = x.TransferProtocol,
@@ -2067,7 +2079,7 @@ void proxyToMellow(std::vector<Proxy> &nodes, INIReader &ini, std::vector<Rulese
             std::string type = getProxyTypeName(x.Type);
             x.Remark = "[" + type + "] " + x.Remark;
         }
-
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list);
 
         std::string &hostname = x.Hostname, port = std::to_string(x.Port);
@@ -2212,6 +2224,7 @@ proxyToLoon(std::vector<Proxy> &nodes, const std::string &base_conf,
             std::string type = getProxyTypeName(x.Type);
             x.Remark = "[" + type + "] " + x.Remark;
         }
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list);
 
         std::string &hostname = x.Hostname, &username = x.Username, &password = x.Password, &method = x.EncryptMethod, &
@@ -2580,7 +2593,7 @@ proxyToSingBox(std::vector<Proxy> &nodes, rapidjson::Document &json,
         std::string type = getProxyTypeName(x.Type);
         if (ext.append_proxy_type)
             x.Remark = "[" + type + "] " + x.Remark;
-
+        prependSubscriptionName(x, ext);
         processRemark(x.Remark, remarks_list, false);
 
         tribool udp = ext.udp, tfo = ext.tfo, scv = ext.skip_cert_verify, xudp = ext.xudp;

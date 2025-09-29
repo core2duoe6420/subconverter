@@ -95,6 +95,7 @@ struct ExternalConfig
     bool enable_rule_generator = true;
     tribool add_emoji;
     tribool remove_old_emoji;
+    std::unordered_map<string, string> subscription_names;
 };
 
 extern Settings global;

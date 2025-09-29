@@ -66,6 +66,7 @@ inline String getProxyTypeName(ProxyType type) {
 
 struct Proxy {
     ProxyType Type = ProxyType::Unknown;
+    string SubscriptionHost = "";
     uint32_t Id = 0;
     uint32_t GroupId = 0;
     String Group;

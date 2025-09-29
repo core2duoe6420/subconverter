@@ -353,6 +353,23 @@ namespace INIBinding
             return confs;
         }
     };
+
+    template<>
+    struct from<string>
+    {
+        static std::unordered_map<string, string> from_ini(const StrArray &arr, const std::string &delimiter)
+        {
+            std::unordered_map<string, string> map;
+            for(const String &x : arr)
+            {
+                String::size_type pos = x.rfind(delimiter);
+                string key = trim(x.substr(0, pos));
+                const string value = trim(x.substr(pos + delimiter.size()));
+                map[key] = value;
+            }
+            return map;
+        }
+    };
 }
 
 #endif // BINDING_H_INCLUDED

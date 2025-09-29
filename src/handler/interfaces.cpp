@@ -46,6 +46,29 @@ std::string parseProxy(const std::string &source) {
     return proxy;
 }
 
+static std::string extractSubscriptionDomain(const std::string &raw_link) {
+    std::string link = regTrim(raw_link);
+    if (startsWith(link, "tag:")) {
+        auto pos = link.find(',');
+        if (pos != std::string::npos)
+            link = trim(link.substr(pos + 1));
+        else
+            link.clear();
+    }
+    if (startsWith(link, "script:"))
+        return "";
+    if (startsWith(link, "surge:///install-config"))
+        link = urlDecode(getUrlArg(link, "url"));
+    if (!isLink(link))
+        return "";
+    std::string urlCopy = link;
+    std::string host, path;
+    int port = 0;
+    bool isTLS = false;
+    urlParse(urlCopy, host, path, port, isTLS);
+    return toLower(trim(host));
+}
+
 extern string_array ClashRuleTypes, SurgeRuleTypes, QuanXRuleTypes;
 
 struct UAProfile {
@@ -344,8 +367,9 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
     /// switches with default value
     tribool argUpload = getUrlArg(argument, "upload"), argEmoji = getUrlArg(argument, "emoji"), argAddEmoji = getUrlArg(
         argument, "add_emoji"), argRemoveEmoji = getUrlArg(argument, "remove_emoji");
-    tribool argAppendType = getUrlArg(argument, "append_type"), argTFO = getUrlArg(argument, "tfo"), argUDP = getUrlArg(
-        argument, "udp"), argGenNodeList = getUrlArg(argument, "list");
+    tribool argAppendType = getUrlArg(argument, "append_type"),
+            argTFO = getUrlArg(argument, "tfo"), argUDP = getUrlArg(argument, "udp"), argGenNodeList = getUrlArg(argument,
+            "list");
     tribool argSort = getUrlArg(argument, "sort"), argUseSortScript = getUrlArg(argument, "sort_script");
     tribool argGenClashScript = getUrlArg(argument, "script"), argEnableInsert = getUrlArg(argument, "insert");
     tribool argSkipCertVerify = getUrlArg(argument, "scv"), argFilterDeprecated = getUrlArg(argument,
@@ -489,6 +513,8 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
             }
             if (!extconf.rename.empty())
                 ext.rename_array = extconf.rename;
+            if (!extconf.subscription_names.empty())
+                ext.subscription_names = extconf.subscription_names;
             if (!extconf.emoji.empty())
                 ext.emoji_array = extconf.emoji;
             if (!extconf.include.empty())
@@ -603,6 +629,14 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
                 return "The following link doesn't contain any valid node info: " + x;
             }
         }
+
+        string host = extractSubscriptionDomain(x);
+        if (!host.empty()) {
+            for (Proxy& p : nodes) {
+                p.SubscriptionHost = host;
+            }
+        }
+
         groupID++;
     }
     //exit if found nothing

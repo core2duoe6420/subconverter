@@ -1273,6 +1273,13 @@ int loadExternalConfig(std::string &path, ExternalConfig &ext)
         importItems(vArray, global.APIMode);
         ext.rename = INIBinding::from<RegexMatchConfig>::from_ini(vArray, "@");
     }
+    if(ini.item_prefix_exist("subscription_name"))
+    {
+        string_array vArray;
+        ini.get_all("subscription_name", vArray);
+        importItems(vArray, global.APIMode);
+        ext.subscription_names = INIBinding::from<string>::from_ini(vArray, "=>");
+    }
     ext.add_emoji = ini.get("add_emoji");
     ext.remove_old_emoji = ini.get("remove_old_emoji");
     if(ini.item_prefix_exist("emoji"))

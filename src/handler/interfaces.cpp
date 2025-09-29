@@ -621,6 +621,7 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
         x = regTrim(x);
         //std::cerr<<"Fetching node data from url '"<<x<<"'."<<std::endl;
         writeLog(0, "Fetching node data from url '" + x + "'.", LOG_LEVEL_INFO);
+        int startIdx = nodes.size();
         if (addNodes(x, nodes, groupID, parse_set) == -1) {
             if (global.skipFailedLinks)
                 writeLog(0, "The following link doesn't contain any valid node info: " + x, LOG_LEVEL_WARNING);
@@ -629,11 +630,12 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS) {
                 return "The following link doesn't contain any valid node info: " + x;
             }
         }
+        int endIdx = nodes.size();
 
         string host = extractSubscriptionDomain(x);
         if (!host.empty()) {
-            for (Proxy& p : nodes) {
-                p.SubscriptionHost = host;
+            for (int i = startIdx; i < endIdx; i++) {
+                nodes[i].SubscriptionHost = host;
             }
         }
 
